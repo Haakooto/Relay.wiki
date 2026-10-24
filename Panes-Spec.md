@@ -201,7 +201,7 @@ The Calendar pane is where timed things are **planned**; the Alarms pane stays w
 Native Glance, not bitmaps, so text stays crisp; the frame (background, corners, border) is drawn behind them as on the clock widget. Each widget has its own settings in `widget_configs`: **Show** (events and reminders, or everything scheduled) and the frame. Text colour follows the theme, or contrasts with a chosen background.
 
 - **Calendar: next 7 days**: a scrollable list under day headings. Row → that item's editor; heading → the pane on that day; **+** → new event today.
-- **Calendar: month**: the pane's grid. ‹ › and day taps update the widget in place (Glance action callbacks); the month name opens the pane on the selected day. Tall enough (≥ 330 dp), the selected day's entries list under the grid.
+- **Calendar: month**: like Google Calendar's month widget. Each day lists its entries as small labels with their titles, coloured by kind (event, reminder, alarm; by source calendar too once #16 adds them), with "+n" when they don't fit; how many fit follows the widget's height. ‹ › turn the month in place (Glance action callback); a day or the month's name opens the pane there.
 - They refresh when items, schedules or settings change (the app process follows the data and redraws), at midnight (one non-wakeup alarm a day while any is placed), and after a reboot, a clock or time-zone change, or an app update.
 - Widget taps go through MainActivity extras, which are checked before use: ids must exist, days must be sane.
 
