@@ -42,11 +42,12 @@ Replacing the stock Bedtime features, after a feasibility spike.
 
 ## Automation and assistants
 
-Letting an on-phone assistant create alarms and timers in bulk. All entry points share one command layer.
+Inbound: letting an on-phone assistant create alarms and timers in bulk, with all entry points sharing one command layer. Outbound: Relay running actions (webhooks, Tasker) on a schedule instead of ringing.
 
 | Item | Status | Summary | Spec | Issue |
 |---|---|---|---|---|
 | Automation: standard clock intents, batch import, AppFunctions | Deferred | Spec §12 | [Spec §12, automation and assistants](https://github.com/Haakooto/Relay/wiki/Panes-Spec#12--automation--assistants-later) | [#13](https://github.com/Haakooto/Relay/issues/13) |
+| Scheduled actions: webhooks and Tasker | Deferred | Not designed yet. A schedule fires a silent action (an HTTP request, or a hand-off to Tasker) instead of ringing; timing still goes through the firing module | [Spec §12, automation and assistants](https://github.com/Haakooto/Relay/wiki/Panes-Spec#12--automation--assistants-later) | [#19](https://github.com/Haakooto/Relay/issues/19) |
 
 ## Widgets
 

@@ -2,11 +2,11 @@
 
 What is actually built, versus what is just planned. A ledger, not a roadmap, grouped by the build order in the [design spec](Visual-Direction-and-Build-Order#16--build-order). For what comes next, see the [[Roadmap]]. The v0.5 ledger is in git history.
 
-*2026-10-24, rev 10 (v1.1 accepted on-device) · 61 tracked items · chainlang: 54/54 tests passing*
+*2026-10-24, rev 11 (scheduled actions added) · 62 tracked items · chainlang: 54/54 tests passing*
 
 | Approved | WIP | Lacking | Planned | Deferred | Declined |
 |---|---|---|---|---|---|
-| 50 | 0 | 3 | 3 | 4 | 1 |
+| 50 | 0 | 3 | 3 | 5 | 1 |
 
 **Status key**
 
@@ -135,6 +135,7 @@ Requested after the v1.0 device test. Code written 2026-10-24, not yet compiled 
 |---|---|---|
 | Bedtime | Deferred | Feasibility spike first |
 | Automation: standard clock intents, batch import, AppFunctions | Deferred | Spec §12 |
+| Scheduled actions: webhooks and Tasker | Deferred | Not designed yet. Outbound twin of the automation item |
 | Calendar events from the Alarms pane | Planned | Spec §10b. Dated, titled entries; reminders are ordinary schedules, so firing stays in one module |
 | Calendar widget (agenda, then month) | Planned | Spec §10b. Agenda as a native Glance list; month grid second |
 | Google Calendar link | Planned | Spec §10b. Through Android's CalendarContract (no OAuth): write Relay events out to a picked calendar, read Google events in as an overlay |
