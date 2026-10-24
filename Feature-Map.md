@@ -2,11 +2,11 @@
 
 What is actually built, versus what is just planned. A ledger, not a roadmap, grouped by the build order in the [design spec](Visual-Direction-and-Build-Order#16--build-order). For what comes next, see the [[Roadmap]]. The v0.5 ledger is in git history.
 
-*2026-10-24, rev 9 (v1.1 in progress) · 61 tracked items · chainlang: 54/54 tests passing*
+*2026-10-24, rev 10 (v1.1 accepted on-device) · 61 tracked items · chainlang: 54/54 tests passing*
 
 | Approved | WIP | Lacking | Planned | Deferred | Declined |
 |---|---|---|---|---|---|
-| 45 | 5 | 3 | 3 | 4 | 1 |
+| 50 | 0 | 3 | 3 | 4 | 1 |
 
 **Status key**
 
@@ -59,7 +59,7 @@ Build step 3. Spec §05. Confirmed on-device.
 | Persisted run engine, driven by exact alarms | ✓ Approved | One exact alarm (setAlarmClock) per run for the current step end; state in Room. Seamless steps advance from the scheduled end, so late alarms don't stretch a relay. 11 unit tests |
 | Timer: Start (unsaved, with label) / Save (library) | ✓ Approved | Start keeps the label on an unsaved run; Save needs a unique, script-safe label. Labels on unsaved runs are free text |
 | Parallel runs of one definition | ✓ Approved | Each start is its own run with its own card and notification |
-| Quick-start buttons (4, configurable) | ◐ WIP | v1.1: moved out of the + menu to small buttons left of the +, one tap. Durations editable in Settings. Not yet built or device-tested |
+| Quick-start buttons (4, configurable) | ✓ Approved | v1.1: moved out of the + menu to small buttons left of the +, one tap. Durations editable in Settings |
 | Run controls and Stop / Restart / +1 min at completion | ✓ Approved | Pause, resume, reset (to the start, paused), +1 min, stop. At the end: Stop / Restart / +1 min through the ringing screen |
 | A run left waiting at a boundary or the end, after a reboot | ✕ Lacking | Shows on the Timers pane and in its notification, but doesn't ring again |
 | Library with headers and drag-to-reorder | ✓ Approved | Drag-to-reorder and header up/down reused from v0.5 |
@@ -124,10 +124,10 @@ Requested after the v1.0 device test. Code written 2026-10-24, not yet compiled 
 
 | Feature | Status | Note |
 |---|---|---|
-| Open on the last pane | ◐ WIP | App icon and widget tap open the last of Alarms / Timers / Stopwatch / Clock (Settings isn't remembered). Stored in DataStore `last_pane` |
-| Timer length keypad | ◐ WIP | Own keypad: digits, h/m/s, backspace (long-press clears), +1m/+5m/+10m. Keyboard icon swaps to full text. New timers open empty with the keypad up, length first |
-| Warned timer | ◐ WIP | "Warn before the end" + cue on a timer: runs as two seamless steps, one countdown to the real end. DB v7 (`warnSeconds`, `warnTone`) with migration and test. 3 PlanBuilder tests |
-| Running timer / stopwatch notifications visible | ◐ WIP | Were on a LOW channel, so Android folded them under "Silent". New default-importance channels (`timers_running`, `stopwatch_running`) with no sound or vibration; old channels deleted |
+| Open on the last pane | ✓ Approved | App icon and widget tap open the last of Alarms / Timers / Stopwatch / Clock (Settings isn't remembered). Stored in DataStore `last_pane` |
+| Timer length keypad | ✓ Approved | Own keypad: digits, h/m/s, backspace (long-press clears), +1m/+5m/+10m. Keyboard icon swaps to full text. New timers open empty with the keypad up, length first |
+| Warned timer | ✓ Approved | "Warn before the end" + cue on a timer: runs as two seamless steps, one countdown to the real end. DB v7 (`warnSeconds`, `warnTone`) with migration and test. 3 PlanBuilder tests |
+| Running timer / stopwatch notifications visible | ✓ Approved | Were on a LOW channel, so Android folded them under "Silent". New default-importance channels (`timers_running`, `stopwatch_running`) with no sound or vibration; old channels deleted |
 
 ## After 1.0
 
