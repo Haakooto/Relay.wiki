@@ -29,7 +29,7 @@ A Calendar pane for planning, a calendar widget, and a link to Google Calendar. 
 | Item | Status | Summary | Spec | Issue |
 |---|---|---|---|---|
 | Calendar pane: events and reminders | WIP | Spec §10b. Month grid, events and reminders with weekly/monthly/yearly repeats; reminders are ordinary schedules with a Notify target. Built, awaiting the device test | [Spec §10b, calendar](https://github.com/Haakooto/Relay/wiki/Panes-Spec#10b--calendar-changed) | [#14](https://github.com/Haakooto/Relay/issues/14) |
-| Calendar widget (agenda, then month) | Planned | Spec §10b. Agenda as a native Glance list; month grid second | [Spec §10b, calendar](https://github.com/Haakooto/Relay/wiki/Panes-Spec#10b--calendar-changed) | [#15](https://github.com/Haakooto/Relay/issues/15) |
+| Calendar widgets (agenda and month) | WIP | Spec §10b. A 7-day agenda and an interactive month grid, each with its own settings. Built, awaiting the device test | [Spec §10b, calendar](https://github.com/Haakooto/Relay/wiki/Panes-Spec#10b--calendar-changed) | [#15](https://github.com/Haakooto/Relay/issues/15) |
 | Google Calendar link | Planned | Spec §10b. Through Android's CalendarContract (no OAuth): write Relay events out to a picked calendar, read Google events in as an overlay | [Spec §10b, calendar](https://github.com/Haakooto/Relay/wiki/Panes-Spec#10b--calendar-changed) | [#16](https://github.com/Haakooto/Relay/issues/16) |
 
 ## Bedtime

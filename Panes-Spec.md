@@ -194,6 +194,16 @@ The Calendar pane is where timed things are **planned**; the Alarms pane stays w
 - Below it, the **selected day's entries**: all-day first, then by time. Tapping one opens its editor (an alarm opens the alarm editor).
 - A **filter**, remembered in Settings (`calendar_show_all`): **Events and reminders** (default) or **Everything scheduled**, which adds alarms and scheduled timer, relay or stopwatch starts from today on (a count-limited alarm stops after its remaining count).
 - **+** offers **New event** and **New reminder**, on the selected day.
+- Tapping the month's name opens a **month/year picker**: a year with arrows, twelve months, and Today.
+
+### Widgets ([#15](https://github.com/Haakooto/Relay/issues/15))
+
+Native Glance, not bitmaps, so text stays crisp; the frame (background, corners, border) is drawn behind them as on the clock widget. Each widget has its own settings in `widget_configs`: **Show** (events and reminders, or everything scheduled) and the frame. Text colour follows the theme, or contrasts with a chosen background.
+
+- **Calendar: next 7 days**: a scrollable list under day headings. Row → that item's editor; heading → the pane on that day; **+** → new event today.
+- **Calendar: month**: the pane's grid. ‹ › and day taps update the widget in place (Glance action callbacks); the month name opens the pane on the selected day. Tall enough (≥ 330 dp), the selected day's entries list under the grid.
+- They refresh when items, schedules or settings change (the app process follows the data and redraws), at midnight (one non-wakeup alarm a day while any is placed), and after a reboot, a clock or time-zone change, or an app update.
+- Widget taps go through MainActivity extras, which are checked before use: ids must exist, days must be sane.
 
 ### Items
 
@@ -222,8 +232,6 @@ An item's reminder is an **ordinary schedule** with `eventId` pointing back at i
 | Edit or skip one occurrence of a repeating item | Yes | Exceptions on the reminder schedule, plus an item-level exception for the grid |
 | Repeat count, several reminders per item, monthly by weekday ("2nd Tuesday") | Yes | More columns; `NextFire` math for the weekday rule |
 | Other actions (webhooks, Tasker) | Yes | New targets ([#19](https://github.com/Haakooto/Relay/issues/19)) |
-| Calendar widget: agenda (next N days) | Yes | Glance `LazyColumn`: native, scrollable, tappable rows ([#15](https://github.com/Haakooto/Relay/issues/15)) |
-| Calendar widget: month grid | Probably | Glance rows and columns of day cells with dots, or a rendered bitmap. Second step |
 | One way, Relay → Google Calendar | Yes | Android's `CalendarContract` provider, not the Google REST API: insert into a calendar the user picks. No OAuth, no network code. Needs `WRITE_CALENDAR`; Relay keeps the provider's event id ([#16](https://github.com/Haakooto/Relay/issues/16)) |
 | One way, Google Calendar → Relay (show in widget/agenda) | Yes | `READ_CALENDAR` and a query on `CalendarContract.Instances`. Read-only overlay: shown, not stored |
 | Full two-way sync | Possible, not worth it | Conflict handling for edits on both sides |

@@ -2,11 +2,11 @@
 
 What is actually built, versus what is just planned. A ledger, not a roadmap, grouped by the build order in the [design spec](Visual-Direction-and-Build-Order#16--build-order). For what comes next, see the [[Roadmap]]. The v0.5 ledger is in git history.
 
-*2026-10-24, rev 12 (Calendar pane built, #14) · 63 tracked items · chainlang: 54/54 tests passing*
+*2026-10-25, rev 13 (calendar widgets built, #15) · 63 tracked items · chainlang: 54/54 tests passing*
 
 | Approved | WIP | Lacking | Planned | Deferred | Declined |
 |---|---|---|---|---|---|
-| 50 | 2 | 3 | 2 | 5 | 1 |
+| 50 | 3 | 3 | 1 | 5 | 1 |
 
 **Status key**
 
@@ -138,7 +138,7 @@ Requested after the v1.0 device test. Code written 2026-10-24, not yet compiled 
 | Automation: standard clock intents, batch import, AppFunctions | Deferred | Spec §12 |
 | Scheduled actions: webhooks and Tasker | Deferred | Not designed yet. Outbound twin of the automation item |
 | Calendar pane: events and reminders | ◐ WIP | Spec §10b, #14. Month grid, events and reminders with weekly/monthly/yearly repeats; reminders are ordinary schedules. Settings moved to a header gear. Needs the device test |
-| Calendar widget (agenda, then month) | Planned | Spec §10b. Agenda as a native Glance list; month grid second |
+| Calendar widgets (agenda and month) | ◐ WIP | Spec §10b, #15. Native Glance: a 7-day agenda and an interactive month grid, each with its own Show and frame settings; month/year picker in the pane. Needs the device test |
 | Google Calendar link | Planned | Spec §10b. Through Android's CalendarContract (no OAuth): write Relay events out to a picked calendar, read Google events in as an overlay |
 
 ---
