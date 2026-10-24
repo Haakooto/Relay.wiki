@@ -1,0 +1,287 @@
+# Panes Spec
+
+Part of the [Relay design spec](Design-Spec). See the [contents](Design-Spec#contents).
+
+## 04 · Alarms `changed`
+
+*Pane 1*
+
+A plain alarm is still two taps away. What an alarm *does* when it fires is a choice.
+
+### List
+
+- Sorted by next fire time (v0.5 sorted by hour and minute). Each row shows time, repeat summary, label, a target icon (bell / timer / relay / stopwatch) and an on/off toggle.
+- Tap a row to edit it. Create with +: the time picker comes first, as in the stock app.
+
+### Targets ("Fires")
+
+| Target | On fire | Config |
+|---|---|---|
+| Ring *(default)* | Full-screen ringing: Dismiss / Snooze | Sound, vibration, volume ramp, snooze length, max snoozes |
+| Timer | Starts a run. Example: a countdown starting exactly at 17:00 | A named library timer, or an inline anonymous duration |
+| Relay | Starts a run. Example: a snooze-less wake-up of five timers with escalating sounds | A named library relay, or an inline anonymous script (same editor as §05) |
+| Stopwatch | Creates and starts a stopwatch at that moment. Example: counting from 16:00, lap whenever | Optional name, optional t₀ |
+
+Anonymous targets don't exist beforehand: the schedule creates them. A label is optional and is shown when it rings. **Save to library** turns an inline target into a normal library definition, which the schedule then references.
+
+### Shared scheduling fields `keep`
+
+- Time. Either one-off (the next occurrence, or a picked date) or repeating on a set of weekdays.
+- One-off after firing: delete, or keep and disable.
+- Repeat end: never, an end date, or after N occurrences.
+- **Exceptions**: skip, or retime, a single date or a date range. You can apply one exception to several alarms at once (for example a vacation week).
+
+### Ringing behaviour (copy the stock app)
+
+- **Full-screen** over the lock screen and wakes the screen, with big Dismiss / Snooze controls. `new`
+- **Rings continuously** until you act on it or a ring timeout passes, and other notifications can't cut it off. `new`
+- Gradually increasing volume (configurable ramp) and vibration. `new`
+- Snooze length and max-snooze count are per alarm. When snoozes run out, Snooze is hidden. `keep`
+- **Upcoming-alarm notification** a configurable lead time before firing (stock default: 2 h), with "Dismiss now". On a repeating alarm, that adds a one-off skip exception. `new`
+- If it fires late (device off, clock change), it rings with a clear "delayed from 07:00" notice instead of silently skipping. That applies up to 60 minutes late. Anything older only gets a "missed alarm" notification, since a 07:00 alarm ringing at 15:00 helps nobody.
+- When the ring timeout passes unanswered, the alarm stops and leaves a notification saying so. It counts as dismissed.
+
+**As built:** a non-ringing target starts quietly at the alarm time (no ringing screen); its own run or stopwatch notification shows up as when started by hand. A start cue (beep, chime, … or silent, chosen per alarm) plays as it starts. If it can't start (the saved timer was deleted, the relay is broken), the alarm rings instead and says why: a scheduled start never fails silently. A one-off's "after it fires" choice applies the moment it starts.
+
+> Snooze only applies to the Ring target. For Timer, Relay and Stopwatch targets, the run's own controls take over when it fires. Their "snooze" is simply the relay itself (see the wake-up example in §06).
+
+---
+
+## 05 · Timers & relays
+
+*Pane 2*
+
+### Layout `keep`
+
+- **Active runs** at the top: one card per run, each with its own countdown and controls.
+- **Library** below: named timers and relays. Each card shows the label, the kind and the total duration, plus a ▶ start button.
+- The library can be sorted by the user, with named headers: headers move up and down, and blocks drag freely under any header.
+
+### The + menu `changed`
+
+- The existing three: **New timer**, **New relay**, **New header**.
+- **Quick starts** sit as four small buttons to the left of the +, default `1m` `5m` `10m` `15m` (configurable in Settings). One tap starts an anonymous timer run. (v1.0 had them inside the + menu; v1.1 moved them out to save a tap.)
+
+### Timer
+
+- Fields: optional label, duration (one duration in the relay language: `25m`, `1h30m`, `90`), sound (tune, vibration), and a warning (v1.1).
+- **Length keypad (v1.1):** the duration comes first and is typed on the app's own keypad: digits, `h` `m` `s`, backspace (long-press clears), and `+1m` `+5m` `+10m`. Android can't restrict the system keyboard to those keys, hence a drawn keypad, as in the stock app. It writes the same relay-language text; a keyboard icon swaps to the full keyboard for anything else (`RANDOM(5, 10)`). A new timer opens with an empty length and the keypad up.
+- **Warned timer (v1.1):** "Warn before the end" (Off, 30s, 1m, 2m, 5m, custom seconds) and a cue. The plan becomes two steps, *length − warning* then *warning*, with a seamless cue between: the same machinery as a relay `(19m, 1m)` set to "Continue by itself", so the firing path is unchanged. The run still shows one countdown to the real end. Inside a relay a timer's warning is ignored: the relay's boundaries rule.
+- **Saved labels are script names:** letters, digits and `_`, starting with a letter, not a keyword, and unique across timers and relays. Renaming a saved block updates every relay that uses it. Unsaved labels are free text.
+- The config screen has **Start** (an unsaved run, keeping its label) and **Save** (to the library, requires a unique label). Saving doesn't start it. Start it from the library card.
+- **Editing works on a draft:** the editor opens a copy, and the definition only changes on Save. Anything started in the meantime (by hand or by a schedule) uses the saved version.
+- **Parallel runs:** starting "Test" while "Test" is running spawns an independent second run, labelled "Test · 2".
+- Run controls: pause/resume, reset, +1 min, stop.
+- At zero, it rings through the firing module (§13), showing its label, with **Stop / Restart / +1 min**. Stop on an unsaved run discards it. On a saved run, Stop just ends that run.
+
+### Relay
+
+- Fields: optional label, script (§06), default sound (for anonymous steps), transition mode, seamless-transition tone. `keep`
+- Steps can be anonymous durations, named timers, or other named relays.
+- **Transition mode**, per relay: *seamless* plays a short cue (beep, double beep, chime, pip, or silent) and continues. *Interaction required* rings the ending step's sound until you tap **Continue** (or **Stop relay**). `keep`
+- Terminal completion: **Stop / Restart / +1 min**. Restart goes back to the relay's first step. +1 min extends only the last step.
+- **Per-step override** of sound and transition mode for the boundary after a given step, so one relay can vary its own cues ("seamless into Break, but confirm before Work"). Unlisted steps keep the relay defaults. To set one, tap a step in the relay's live preview, then choose its sound and outgoing transition (provisional: confirm in the prototype). `new`
+
+### Script editor `keep`
+
+- Auto-closes `(`. `new`
+- Enter after `(` or a separator auto-indents. `new`
+- Commas and newlines are both valid separators.
+- `new` **Autocomplete:** while you type a name, a drop-down lists named timers and relays that match. It leaves out the relay being edited and anything that would create a cycle.
+- Live preview: resolved steps and total duration, recomputed as you type. Errors appear inline, with position.
+- A syntax help sheet, since the language is powerful but unfamiliar to most people. That's accepted.
+- Start is enabled only for a valid relay; Save only for a valid relay with a valid label. The beep-between-steps choice is hidden when every boundary waits for you.
+- **A relay can never contain itself**, directly or indirectly. Saving is rejected, and the cycle path is shown (Workday → Session → Workday).
+
+---
+
+## 07 · Stopwatch `keep`
+
+*Pane 3*
+
+- Any number of stopwatches at once, each a card in a list, running or paused, until deleted.
+- Per card: lap (while running), pause/resume, restart (to t₀), rename, delete.
+- Optional name, optional t₀ start offset, which may be negative: −2 m counts up from −2:00 through zero and on (a v0.5 accident worth keeping).
+- Laps show both the delta and the cumulative time. The first lap's delta is measured from t₀.
+- **Each lap can take a free-text note**, added or edited at any time. `new`
+- **Tags:** each stopwatch has its own tag list (e.g. "run", "break"; no shared pool). Laps take any of them, alongside the note. While running there's one Lap button per tag, for one-tap tagged laps. `new`
+- **Lap corrections** fix tapping mistakes without changing the total: *remove* a lap (merges into the previous one, which keeps its note and tags; lap 1 merges into lap 2), *insert* a lap a given time into an existing one, or *adjust* a lap's end by a signed amount (`5` = seconds, `5s`, `2m`, `-5s`, `1:30`; units h/m/s only). No lap may end up shorter than zero. Each correction can carry a label, and a ★ marks laps it changed. `new`
+- **History, undo and redo:** corrections are listed per stopwatch, including removed laps. Undo and redo walk that list without limit; undone entries stay greyed until a new correction drops them. Taking new laps doesn't break undo. Restart clears laps and history. `new`
+- **Lap chart:** from the stopwatch's header, bars per lap in lap order, filterable by tag, with count, average, fastest and slowest above. `new`
+- A lap list header names the columns: Lap, Lap time, Total.
+- Export laps (CSV). `later`
+- State: `accumulated` + `startedAt?`. The elapsed time is computed, never ticked.
+- **Persisted in Room** `changed`. This is needed for scheduled starts, and it removes v0.5's unresolved "seed row" workaround. The cost is small.
+- An ongoing notification with Lap / Pause while one is running. `new`
+
+---
+
+## 08 · Clock `changed`
+
+*Pane 4*
+
+Laid out like the stock app: one large styled clock on top, a list of locations below. This replaces v0.5's "library of clocks".
+
+- **Main clock:** local time, large, with seconds, in the user's chosen style. It's the tap target for every widget.
+- **Locations list:** city name, time, day and offset relative to local ("Tomorrow, +9 h"). Add a location through city search. Swipe to delete, drag to reorder.
+- Optional stock-style *home clock*: when you're travelling outside your home time zone (set in Settings), the home time is shown automatically. `new`
+
+### ClockStyle (shared with widgets)
+
+#### Digital
+
+- **Font**: system · serif · mono · 7-segment · display face
+- **Format**: follow setting / 12 h / 24 h
+- **Seconds**: on / off
+- **Date**: off / pattern
+- **Colors**: digits, secondary, background
+
+#### Analogue
+
+- **Hand style**: thick · thin · dot
+- **Marks**: none · minutes (60, bolder hours) · hours (12) · quarters (12/3/6/9)
+- **Face**: none · ring · filled · numerals
+- **Second hand**: on / off
+- **Colors**: each hand, ticks, face, background
+
+Colors come from the theme palette, plus a custom picker for any element.
+
+One renderer is shared: it draws on a plain Android canvas, used through Compose in the app and into a bitmap for widgets, so both always agree. The 7-segment face (DSEG7) and the display face (Fraunces) are bundled fonts under the SIL Open Font Licence; the licence texts ship in `assets/licenses/`.
+
+---
+
+## 09 · Widgets
+
+*Home screen*
+
+- Each placed widget is its own instance with its own **ClockStyle** (digital or analogue) and **location** (local by default, or any time zone, with an optional city label).
+- A configure screen appears on placement, and you can reconfigure through the long-press "Widget settings". Removing a widget deletes its config.
+- Extra widget-only axes: background (transparent / follow theme / solid / gradient), corner shape, border.
+- Each widget is drawn as one bitmap from its own settings: Glance can't use bundled fonts, gradients or a canvas, and a bitmap makes the widget look exactly like the in-app clock.
+- Minute granularity, from a non-wakeup exact alarm at each minute boundary: no battery cost with the screen off, and the pending tick lands as soon as the phone wakes. Tapping the widget opens the app like its icon does, on the pane last used (v1.1; v1.0 opened the Clock pane).
+- A world-clock list widget and a "next alarm" widget. `later`
+
+---
+
+## 10 · Bedtime `later`
+
+*Pane 6?*
+
+**Not in 1.0.** The goal is replacing the stock app entirely. Feasibility varies per piece. What the stock app does through private Google integrations isn't open to us.
+
+| Stock feature | Feasible? | How |
+|---|---|---|
+| Bedtime schedule + reminder notification | Yes | Just a schedule with a notification target |
+| Linked wake-up alarm | Yes | A schedule, which can target a relay (for example Wake) |
+| Do Not Disturb during bedtime | Yes | `AutomaticZenRule` / notification policy access. The user grants it once |
+| Sunrise alarm (screen brightens before the alarm) | Probably | A full-screen activity started N minutes early, ramping brightness. Needs device testing |
+| Sleep sounds | Yes, but big scope | Media playback with a sleep timer |
+| Grayscale / wind-down (Digital Wellbeing bedtime mode) | Likely no | No public API known. Verify |
+| Sleep tracking | Maybe | Google Play services Sleep API. Verify, low priority |
+
+---
+
+## 10b · Calendar events `later`
+
+*Planning*
+
+**Not in 1.x yet.** Alarms are already used for planning. An **Event** is a dated, titled entry made from the Alarms pane, so every timed thing can live in one app, shown in a calendar widget, and optionally sent to Google Calendar.
+
+| Piece | Feasible? | How |
+|---|---|---|
+| Event: title, date, start (and optional end or all-day), note | Yes | A new `events` table (Room migration). Its reminder is an ordinary schedule: a one-off on the event's date with a lead time, whose target is Ring, a notification, or a timer/relay/stopwatch. So firing stays in the one module (§13) and exceptions, snooze and boot re-arming come free |
+| Repeating events | Yes | Reuse the alarm repeat model (weekdays, end date or count). Monthly and yearly repeats are new math in `NextFire` |
+| Alarms pane: Upcoming list with events | Yes | The Alarms pane grows an "Events" section or a day-grouped agenda; the + gains **New event** |
+| Calendar widget: agenda (next N days) | Yes | Glance `LazyColumn`: native, scrollable, tappable rows. Unlike the clock widget it shouldn't be a bitmap, so text stays crisp and rows open the event |
+| Calendar widget: month grid | Probably | Glance rows and columns of day cells with dots; no canvas in Glance, so either that or a rendered bitmap (as the clock widget does). Second step |
+| One way, Relay → Google Calendar | Yes | Android's `CalendarContract` provider, not the Google REST API: insert into a calendar the user picks (their Google account, already synced on the phone) and Google syncs it. No OAuth, no Cloud project, no network code. Needs `WRITE_CALENDAR`; Relay keeps the provider's event id to update or delete its copy |
+| One way, Google Calendar → Relay (show in widget/agenda) | Yes | `READ_CALENDAR` and a query on `CalendarContract.Instances` (expands repeats). Read-only overlay: shown, not stored in Relay |
+| Full two-way sync | Possible, not worth it | Conflict handling for edits on both sides. Prefer: Relay events written out, Google events read in |
+| Ringing for Google Calendar events | Maybe | Reading instances and arming an alarm for chosen calendars. Opt-in per calendar; re-query on `ACTION_PROVIDER_CHANGED` |
+
+**Order:** events + reminders on the Alarms pane, then the agenda widget, then write-out to a picked Google calendar, then the read-in overlay. Open question: whether an Event is its own row or a schedule with a date and a title (simpler, but a schedule has no end time or notes).
+
+---
+
+## 11 · Settings
+
+*Pane 5*
+
+#### Display `keep`
+
+- **Theme**: system / light / dark / AMOLED
+- **Clock format**: 12 h / 24 h
+- **First day of week**: DayOfWeek
+- **Home time zone**: ZoneId `new`
+- **Language**: system / en / nb
+
+#### Alarms
+
+- **Default snooze length**: min `keep`
+- **Default alarm sound**: Uri `new`
+- **Volume ramp**: off / seconds `new`
+- **Ring timeout**: default 10 min `new`
+- **Upcoming-alarm lead time**: off / duration `new`
+
+#### Timers
+
+- **Quick-start durations (4)**: 1m 5m 10m 15m `new`
+- **Default timer sound**: Uri `new`
+- **Max plan size**: ≤ 1000 `keep`
+- **Long-relay warning**: duration `new`
+
+#### General `keep`
+
+- **Haptics**: on / off
+- **Assistant / app control**: on / off `later`
+- **Reset all data**: with confirmation
+- **App version**: from git tag
+
+---
+
+## 12 · Automation & assistants `later`
+
+*Hands-free*
+
+> **Future feature, not in 1.0.** The design is kept here so the command layer can be shaped for it from the start. Only the command layer itself (one internal API that the UI also uses) is built in 1.0.
+
+"Five wake-up alarms, five minutes apart" shouldn't need a loop in the relay language, which would be hard to build and hard to use. An assistant can do the looping instead. Relay just needs a clean API for it.
+
+All three entry points call one internal **command layer**, the same one the UI uses. So validation is identical: scripts are parsed, cycle-checked and size-checked no matter who submits them.
+
+| Entry point | What it covers | Status |
+|---|---|---|
+| **Standard Android clock intents**: `ACTION_SET_ALARM`, `ACTION_SET_TIMER`, `ACTION_SHOW_ALARMS`, `ACTION_SHOW_TIMERS`, `ACTION_DISMISS_ALARM`, `ACTION_SNOOZE_ALARM` | What Gemini and other assistants already send to "the clock app" for "set an alarm for 7". One plain alarm or timer per intent, but an assistant can send several. A label passes through as the run label | Future. Well-established API, the first to build |
+| **Batch import**: a JSON document, received by share-to-Relay (text or `.json`) or a `VIEW` intent | Any number of schedules, timers and relays, including scheduled relay targets. Works with any AI app that can produce text | Future |
+| **AppFunctions** (`androidx.appfunctions`, Android 16+) | Typed functions (`createSchedules`, `startTimer`, `listAlarms`, …) that on-device agents discover and call directly, with no text round-trip | Future, after a spike. Newest and least certain. First verify that Gemini actually calls third-party AppFunctions on your device |
+
+### Batch format (sketch)
+
+```text
+{
+  "relay": 1,
+  "schedules": [
+    { "time": "06:30", "repeat": ["MO","TU","WE","TH","FR"], "label": "wake_1", "target": { "ring": {} } },
+    { "time": "06:35", "repeat": ["MO","TU","WE","TH","FR"], "label": "wake_2", "target": { "ring": {} } },
+    { "time": "17:00", "target": { "relay": { "ref": "Workday" } } }
+  ],
+  "library": [
+    { "kind": "timer", "label": "Tea", "duration": "4m" },
+    { "kind": "relay", "label": "Wake", "script": "(Nudge, Nudge, Loud)", "transition": "interaction" }
+  ]
+}
+```
+
+### Rules
+
+- **JSON, formatted for people too:** short keys, times and durations as plain strings (`"06:30"`, `"4m"`), and relay content written in the relay language. You can hand-edit it as easily as an assistant can generate it.
+- **Becoming the handler:** assistants send standard intents to whichever app handles them. A one-time onboarding hint explains how to make Relay that app. Verify how Gemini picks the handler when this is built.
+- **A human confirms every batch:** the preview shows each item, and you can untick items. Nothing is written until you tap Create.
+- Deleting or bulk-disabling through any entry point always asks for confirmation in the app. Standard intents that only create or show things need no extra step, matching stock behaviour.
+- Everything created externally gets a small "added by \<app\>" marker, so it's easy to find and undo.
+- One Settings switch turns all external control off.
+- The JSON schema is published in the app's help and in the repo, so any assistant can be pointed at it.
+
+---
+
+*Relay · spec v1.0 · clean-restart baseline, update as screens get built*
