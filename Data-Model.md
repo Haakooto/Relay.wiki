@@ -45,7 +45,16 @@ Part of the [Relay design spec](Design-Spec). See the [contents](Design-Spec#con
 - **afterFire**: DELETE / DISABLE
 - **target**: sealed, below
 
-*target = Ring(sound, ramp, snooze, maxSnoozes) | Timer(defId or inline expr, label?) | Relay(defId or inline script, label?) | Stopwatch(name?, t₀). Every row also stores createdBy (user / external app).*
+*target = Ring(sound, ramp, snooze, maxSnoozes) | Notify | Timer(defId or inline expr, label?) | Relay(defId or inline script, label?) | Stopwatch(name?, t₀). Every row also stores createdBy (user / external app).*
+
+*Calendar reminders (§10b, DB v8) add: **eventId?** (the item it reminds of), **startEpochDay?** (repeat begins), **repeatMonthDay? / repeatMonth?** (monthly / yearly), **leadMinutes** (fires this long before each occurrence).*
+
+#### Event (§10b)
+
+- id, **kind**: EVENT / REMINDER, title, note
+- **startEpochDay**, **startMinute?** (null = all day), **endEpochDay?**, **endMinute?**
+- **repeatKind**: NONE / WEEKLY / MONTHLY / YEARLY, **repeatDays** (weekly mask), **untilEpochDay?**
+- Its reminder is a Schedule with `eventId` = this id
 
 #### ScheduleException
 

@@ -24,13 +24,13 @@ Known gaps in the one thing the app must not get wrong: things ringing. Both are
 
 ## Calendar events
 
-Dated, titled events from the Alarms pane, a calendar widget, and a link to Google Calendar. Spec §10b gives the order: events and reminders, then the agenda widget, then write-out to Google, then the read-in overlay.
+A Calendar pane for planning, a calendar widget, and a link to Google Calendar. Spec §10b gives the order: events and reminders, then the agenda widget, then write-out to Google, then the read-in overlay.
 
 | Item | Status | Summary | Spec | Issue |
 |---|---|---|---|---|
-| Calendar events from the Alarms pane | Planned | Spec §10b. Dated, titled entries; reminders are ordinary schedules, so firing stays in one module | [Spec §10b, calendar events](https://github.com/Haakooto/Relay/wiki/Panes-Spec#10b--calendar-events-later) | [#14](https://github.com/Haakooto/Relay/issues/14) |
-| Calendar widget (agenda, then month) | Planned | Spec §10b. Agenda as a native Glance list; month grid second | [Spec §10b, calendar events](https://github.com/Haakooto/Relay/wiki/Panes-Spec#10b--calendar-events-later) | [#15](https://github.com/Haakooto/Relay/issues/15) |
-| Google Calendar link | Planned | Spec §10b. Through Android's CalendarContract (no OAuth): write Relay events out to a picked calendar, read Google events in as an overlay | [Spec §10b, calendar events](https://github.com/Haakooto/Relay/wiki/Panes-Spec#10b--calendar-events-later) | [#16](https://github.com/Haakooto/Relay/issues/16) |
+| Calendar pane: events and reminders | WIP | Spec §10b. Month grid, events and reminders with weekly/monthly/yearly repeats; reminders are ordinary schedules with a Notify target. Built, awaiting the device test | [Spec §10b, calendar](https://github.com/Haakooto/Relay/wiki/Panes-Spec#10b--calendar-changed) | [#14](https://github.com/Haakooto/Relay/issues/14) |
+| Calendar widget (agenda, then month) | Planned | Spec §10b. Agenda as a native Glance list; month grid second | [Spec §10b, calendar](https://github.com/Haakooto/Relay/wiki/Panes-Spec#10b--calendar-changed) | [#15](https://github.com/Haakooto/Relay/issues/15) |
+| Google Calendar link | Planned | Spec §10b. Through Android's CalendarContract (no OAuth): write Relay events out to a picked calendar, read Google events in as an overlay | [Spec §10b, calendar](https://github.com/Haakooto/Relay/wiki/Panes-Spec#10b--calendar-changed) | [#16](https://github.com/Haakooto/Relay/issues/16) |
 
 ## Bedtime
 

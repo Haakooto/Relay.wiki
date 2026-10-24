@@ -20,7 +20,7 @@ Relay rivals and replaces the stock Android Clock. Where the stock app is good, 
 - [Clock](Panes-Spec#08--clock-changed)
 - [Widgets](Panes-Spec#09--widgets)
 - [Bedtime](Panes-Spec#10--bedtime-later)
-- [Calendar events](Panes-Spec#10b--calendar-events-later)
+- [Calendar](Panes-Spec#10b--calendar-changed)
 - [Settings](Panes-Spec#11--settings)
 - [Automation & assistants](Panes-Spec#12--automation--assistants-later)
 - [Firing & reliability](Firing-Module#13--firing--reliability)

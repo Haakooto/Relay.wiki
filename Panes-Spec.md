@@ -18,6 +18,7 @@ A plain alarm is still two taps away. What an alarm *does* when it fires is a ch
 | Target | On fire | Config |
 |---|---|---|
 | Ring *(default)* | Full-screen ringing: Dismiss / Snooze | Sound, vibration, volume ramp, snooze length, max snoozes |
+| Notify | A heads-up notification with its usual sound; no ringing screen, no snooze (§10b) | None |
 | Timer | Starts a run. Example: a countdown starting exactly at 17:00 | A named library timer, or an inline anonymous duration |
 | Relay | Starts a run. Example: a snooze-less wake-up of five timers with escalating sounds | A named library relay, or an inline anonymous script (same editor as §05) |
 | Stopwatch | Creates and starts a stopwatch at that moment. Example: counting from 16:00, lap whenever | Optional name, optional t₀ |
@@ -181,31 +182,58 @@ One renderer is shared: it draws on a plain Android canvas, used through Compose
 
 ---
 
-## 10b · Calendar events `later`
+## 10b · Calendar `changed`
 
-*Planning*
+*Pane 2. Planning: events, reminders, and later other actions ([#14](https://github.com/Haakooto/Relay/issues/14))*
 
-**Not in 1.x yet.** Alarms are already used for planning. An **Event** is a dated, titled entry made from the Alarms pane, so every timed thing can live in one app, shown in a calendar widget, and optionally sent to Google Calendar.
+The Calendar pane is where timed things are **planned**; the Alarms pane stays where alarms are kept. Calendar replaces Settings in the bottom bar (Alarms, Calendar, Timers, Stopwatch, Clock); Settings opens from a gear in every pane header, next to the guide's ?.
+
+### Pane
+
+- A **month grid** (six weeks, first day of week from Settings) with up to three dots on days that have entries. Arrows and a sideways swipe change month; **Today** jumps back. Each day reads its date and item count to TalkBack, so dots are never the only signal.
+- Below it, the **selected day's entries**: all-day first, then by time. Tapping one opens its editor (an alarm opens the alarm editor).
+- A **filter**, remembered in Settings (`calendar_show_all`): **Events and reminders** (default) or **Everything scheduled**, which adds alarms and scheduled timer, relay or stopwatch starts from today on (a count-limited alarm stops after its remaining count).
+- **+** offers **New event** and **New reminder**, on the selected day.
+
+### Items
+
+| Kind | Fields | Reminder |
+|---|---|---|
+| **Event** | Title, date, start time or all day, optional end time, optional last day, note, repeat | Optional. Timed: at start, 5, 15 (default), 30 min, 1 h, 1 day before. All day: 09:00 on the day (default) or 09:00 the day before |
+| **Reminder** | Title, date, time, note, repeat | Always, at its time |
+
+- **What a reminder does** uses the alarm editor's "When it goes off" section: **Notify** (default for calendar items), Ring, or start a timer, relay or stopwatch.
+- **Repeat**: none, weekly on chosen weekdays, monthly on the start date's day, yearly on the start date. Ends never or on a date. Never before the item's date. A month without that day (a 31st, 29 February) has no occurrence, the same rule as Google Calendar's RRULE; the editor warns ("Skips months that have no day 31", "Only in leap years").
+- A multi-day event shows on every day it covers, marked "Continues" after the first.
+- **Editors are modal** (Save or Discard). Delete asks first and says the reminder goes too.
+
+### How it fires
+
+An item's reminder is an **ordinary schedule** with `eventId` pointing back at it. The schedule carries everything firing needs (date or repeat, start bound, monthly/yearly day, lead time), so §13 never reads the events table, and snooze, boot re-arming and late fires work unchanged. Edge rules:
+
+- A one-off reminder whose time has passed is saved but not armed ("Reminder time has passed"); unlike a one-off alarm, it is never moved to tomorrow. After it fires it is kept, switched off, not deleted.
+- **Notify** posts a heads-up notification (channel "Reminders") with the title, day, time and note; tap opens Calendar. No ringing screen, no snooze, and no "upcoming" notice before it. Also offered for alarms.
+- Reminder schedules don't appear in the Alarms list or in its "also apply to" exception list.
+
+### Later
 
 | Piece | Feasible? | How |
 |---|---|---|
-| Event: title, date, start (and optional end or all-day), note | Yes | A new `events` table (Room migration). Its reminder is an ordinary schedule: a one-off on the event's date with a lead time, whose target is Ring, a notification, or a timer/relay/stopwatch. So firing stays in the one module (§13) and exceptions, snooze and boot re-arming come free |
-| Repeating events | Yes | Reuse the alarm repeat model (weekdays, end date or count). Monthly and yearly repeats are new math in `NextFire` |
-| Alarms pane: Upcoming list with events | Yes | The Alarms pane grows an "Events" section or a day-grouped agenda; the + gains **New event** |
-| Calendar widget: agenda (next N days) | Yes | Glance `LazyColumn`: native, scrollable, tappable rows. Unlike the clock widget it shouldn't be a bitmap, so text stays crisp and rows open the event |
-| Calendar widget: month grid | Probably | Glance rows and columns of day cells with dots; no canvas in Glance, so either that or a rendered bitmap (as the clock widget does). Second step |
-| One way, Relay → Google Calendar | Yes | Android's `CalendarContract` provider, not the Google REST API: insert into a calendar the user picks (their Google account, already synced on the phone) and Google syncs it. No OAuth, no Cloud project, no network code. Needs `WRITE_CALENDAR`; Relay keeps the provider's event id to update or delete its copy |
-| One way, Google Calendar → Relay (show in widget/agenda) | Yes | `READ_CALENDAR` and a query on `CalendarContract.Instances` (expands repeats). Read-only overlay: shown, not stored in Relay |
-| Full two-way sync | Possible, not worth it | Conflict handling for edits on both sides. Prefer: Relay events written out, Google events read in |
-| Ringing for Google Calendar events | Maybe | Reading instances and arming an alarm for chosen calendars. Opt-in per calendar; re-query on `ACTION_PROVIDER_CHANGED` |
-
-**Order:** events + reminders on the Alarms pane, then the agenda widget, then write-out to a picked Google calendar, then the read-in overlay. Open question: whether an Event is its own row or a schedule with a date and a title (simpler, but a schedule has no end time or notes).
+| Edit or skip one occurrence of a repeating item | Yes | Exceptions on the reminder schedule, plus an item-level exception for the grid |
+| Repeat count, several reminders per item, monthly by weekday ("2nd Tuesday") | Yes | More columns; `NextFire` math for the weekday rule |
+| Other actions (webhooks, Tasker) | Yes | New targets ([#19](https://github.com/Haakooto/Relay/issues/19)) |
+| Calendar widget: agenda (next N days) | Yes | Glance `LazyColumn`: native, scrollable, tappable rows ([#15](https://github.com/Haakooto/Relay/issues/15)) |
+| Calendar widget: month grid | Probably | Glance rows and columns of day cells with dots, or a rendered bitmap. Second step |
+| One way, Relay → Google Calendar | Yes | Android's `CalendarContract` provider, not the Google REST API: insert into a calendar the user picks. No OAuth, no network code. Needs `WRITE_CALENDAR`; Relay keeps the provider's event id ([#16](https://github.com/Haakooto/Relay/issues/16)) |
+| One way, Google Calendar → Relay (show in widget/agenda) | Yes | `READ_CALENDAR` and a query on `CalendarContract.Instances`. Read-only overlay: shown, not stored |
+| Full two-way sync | Possible, not worth it | Conflict handling for edits on both sides |
+| Ringing for Google Calendar events | Maybe | Opt-in per calendar; re-query on `ACTION_PROVIDER_CHANGED` |
 
 ---
 
 ## 11 · Settings
 
-*Pane 5*
+*The gear in every pane header (not in the bottom bar since §10b)*
 
 #### Display `keep`
 
