@@ -28,6 +28,7 @@ A Calendar pane for planning, a calendar widget, and a link to Google Calendar. 
 
 | Item | Status | Summary | Spec | Issue |
 |---|---|---|---|---|
+| Richer repeats | WIP | #43. Built, awaiting the device test | [Spec §10b, calendar](https://github.com/Haakooto/Relay/wiki/Panes-Spec#10b--calendar-changed) | [#43](https://github.com/Haakooto/Relay/issues/43) |
 
 ## Bedtime
 

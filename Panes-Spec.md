@@ -223,7 +223,8 @@ Native Glance, not bitmaps, so text stays crisp; the frame (background, corners,
 | **Reminder** | Title, date, time, note, repeat | Always, at its time |
 
 - **What a reminder does** uses the alarm editor's "When it goes off" section: **Notify** (default for calendar items), Ring, or start a timer, relay or stopwatch.
-- **Repeat**: none, weekly on chosen weekdays, monthly on the start date's day, yearly on the start date. Ends never or on a date. Never before the item's date. A month without that day (a 31st, 29 February) has no occurrence, the same rule as Google Calendar's RRULE; the editor warns ("Skips months that have no day 31", "Only in leap years").
+- **Repeat** ([#43](https://github.com/Haakooto/Relay/issues/43)): none, daily, weekly on chosen weekdays, monthly or yearly, every N of them. Monthly and yearly land on the date, the same weekday ("the second Tuesday", up to the 4th), the last such weekday, or the last day, as the item's date allows. Ends never, on a date, or after N times. Never before the item's date. A month without the date has no occurrence (BYMONTHDAY's rule too); the editor warns ("Skips months that have no day 31", "Only in leap years").
+- Storage: repeats the old fields can hold (weekly, monthly or yearly on the date, every one, no count) keep them; everything else is RepeatKind.CUSTOM with an RFC 5545 rule (`repeatRule`, without UNTIL, which stays in `untilEpochDay`). The supported set: DAILY/WEEKLY/MONTHLY/YEARLY, INTERVAL, COUNT, BYDAY with ordinals, BYMONTHDAY (negative from the end), BYMONTH. One pure evaluator (`RruleDates`) gives the dates for the grid, the widgets and the reminder schedule, which carries the rule too, so they agree. A rule outside the set (from a calendar file) is kept as is and shown as such until changed.
 - A multi-day event shows on every day it covers, marked "Continues" after the first.
 - **Editors are modal** (Save or Discard). Delete asks first and says the reminder goes too.
 
