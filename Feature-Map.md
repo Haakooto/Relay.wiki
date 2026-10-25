@@ -2,11 +2,11 @@
 
 What is actually built, versus what is just planned. A ledger, not a roadmap, grouped by the build order in the [design spec](Visual-Direction-and-Build-Order#16--build-order). For what comes next, see the [[Roadmap]]. The v0.5 ledger is in git history.
 
-*2026-10-25, rev 16 (Google Calendar link built, #16) · 65 tracked items · chainlang: 54/54 tests passing*
+*2026-10-25, rev 17 (Google Calendar link and Notify approved on the device) · 65 tracked items · chainlang: 54/54 tests passing*
 
 | Approved | WIP | Lacking | Planned | Deferred | Declined |
 |---|---|---|---|---|---|
-| 54 | 2 | 3 | 0 | 5 | 1 |
+| 56 | 0 | 3 | 0 | 5 | 1 |
 
 **Status key**
 
@@ -88,7 +88,7 @@ Build step 5. Spec §04. Confirmed on-device.
 | Alarm fires a Timer / Relay (library or inline) | ✓ Approved | "When it goes off": Ring, or start a timer or relay, saved or built inline. Starts quietly at the alarm time; if it can't start (deleted, broken), it rings and says why. Room v6 |
 | Alarm starts a Stopwatch | ✓ Approved | Name, start offset (may be negative) and tags; it starts counting at the alarm time |
 | Save an inline target to the library | ✓ Approved | "Save to library" turns the inline timer or relay into a saved one, which the alarm then uses |
-| Notify target | ◐ WIP | A heads-up notification instead of ringing, for alarms and calendar reminders (#14). Needs the device test |
+| Notify target | ✓ Approved | A heads-up notification instead of ringing, for alarms and calendar reminders (#14). Confirmed on the device |
 
 ## Stopwatch
 
@@ -141,7 +141,7 @@ Requested after the v1.0 device test. Code written 2026-10-24, not yet compiled 
 | Calendars: colours, defaults, show/hide | ✓ Approved | #34. Personal, Birthdays, Alarms to start; every item and alarm in one; colours on dots, rows and widgets; per-widget calendar ticks. Confirmed on the device, v9 update included |
 | Multi-day items as one entry | ✓ Approved | #35. One bar across the days in the grid and month widget; listed once with its dates. Confirmed on the device |
 | Calendar widgets (agenda and month) | ✓ Approved | Spec §10b, #15. Native Glance: a 7-day agenda and a month grid with coloured day labels, each with its own calendars and frame; month/year picker in the pane. Confirmed on the device after layout fixes |
-| Google Calendar link | ◐ WIP | Spec §10b, #16. CalendarContract, no OAuth: phone calendars read in as ticked, read-only calendars; a Relay calendar can copy its items to one. Needs the device test |
+| Google Calendar link | ✓ Approved | Spec §10b, #16. CalendarContract, no OAuth: phone calendars read in as ticked, read-only calendars; a Relay calendar can copy its items to one. Both confirmed on the device |
 
 ---
 *Relay · feature map · a living ledger, not a roadmap; update it as things move*
