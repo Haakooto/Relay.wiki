@@ -62,6 +62,7 @@ Part of the [Relay design spec](Design-Spec). See the [contents](Design-Spec#con
 - id, name (blank = a starting calendar's translated name), **color**, sortOrder, **shown** (in the pane)
 - **defaultForAlarms** (exactly one), **defaultLeadMinutes?**, **defaultTarget**, **defaultRepeat**
 - Alarms carry **calendarId?** on their Schedule (null = the default for alarms)
+- **exportCalendarId?** (DB v10, #16): the phone calendar its items are copied to; each item keeps its copy's **providerEventId?**
 
 #### ScheduleException
 

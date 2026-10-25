@@ -28,7 +28,7 @@ A Calendar pane for planning, a calendar widget, and a link to Google Calendar. 
 
 | Item | Status | Summary | Spec | Issue |
 |---|---|---|---|---|
-| Google Calendar link | Planned | Spec §10b. Through Android's CalendarContract (no OAuth): write Relay events out to a picked calendar, read Google events in as an overlay | [Spec §10b, calendar](https://github.com/Haakooto/Relay/wiki/Panes-Spec#10b--calendar-changed) | [#16](https://github.com/Haakooto/Relay/issues/16) |
+| Google Calendar link | WIP | Spec §10b. Phone calendars read in; Relay calendars copied out. Built, awaiting the device test | [Spec §10b, calendar](https://github.com/Haakooto/Relay/wiki/Panes-Spec#10b--calendar-changed) | [#16](https://github.com/Haakooto/Relay/issues/16) |
 
 ## Bedtime
 

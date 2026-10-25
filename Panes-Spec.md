@@ -198,6 +198,14 @@ The Calendar pane is where timed things are **planned**; the Alarms pane stays w
 - **+** offers **New event** and **New reminder**, on the selected day.
 - Tapping the month's name opens a **month/year picker**: a year with arrows, twelve months, and Today.
 
+### Phone calendars ([#16](https://github.com/Haakooto/Relay/issues/16))
+
+Through Android's `CalendarContract`, not the Google REST API: no account, OAuth or network code in Relay; the phone's calendar apps sync.
+
+- **Read-in**: the calendars sheet's "On this phone" lists the visible phone calendars (needs `READ_CALENDAR`, asked for only there). Each has its own tick (stored as a set of ids in settings; in widgets as `phone:<id>` keys among the calendar ids) and its provider colour. Their occurrences come from `CalendarContract.Instances` (repeats expanded), shown read-only and never stored; a tap opens the event in its calendar app. A ContentObserver re-reads on any change.
+- **Write-out**: a Relay calendar can copy its items to a writable phone calendar (`exportCalendarId`, needs `WRITE_CALENDAR`). Saving an item writes or updates its copy (`providerEventId`), deleting removes it, and changing or clearing the target re-syncs the whole calendar. One-offs get DTSTART/DTEND; repeats get DURATION and an RRULE (WEEKLY;BYDAY, MONTHLY;BYMONTHDAY, YEARLY;BYMONTH;BYMONTHDAY, UNTIL in UTC). All-day items are UTC midnight to midnight. A copy that can't be written never fails the save.
+- Relay's own copies are left out of the read-in, so nothing shows twice.
+
 ### Widgets ([#15](https://github.com/Haakooto/Relay/issues/15))
 
 Native Glance, not bitmaps, so text stays crisp; the frame (background, corners, border) is drawn behind them as on the clock widget. Each widget has its own settings in `widget_configs`: which **calendars** it shows and the frame. A widget from before calendars shows what it did until edited. Text colour follows the theme, or contrasts with a chosen background.
@@ -234,10 +242,8 @@ An item's reminder is an **ordinary schedule** with `eventId` pointing back at i
 | Edit or skip one occurrence of a repeating item | Yes | Exceptions on the reminder schedule, plus an item-level exception for the grid |
 | Repeat count, several reminders per item, monthly by weekday ("2nd Tuesday") | Yes | More columns; `NextFire` math for the weekday rule |
 | Other actions (webhooks, Tasker) | Yes | New targets ([#19](https://github.com/Haakooto/Relay/issues/19)) |
-| One way, Relay → Google Calendar | Yes | Android's `CalendarContract` provider, not the Google REST API: insert into a calendar the user picks. No OAuth, no network code. Needs `WRITE_CALENDAR`; Relay keeps the provider's event id ([#16](https://github.com/Haakooto/Relay/issues/16)) |
-| One way, Google Calendar → Relay (show in widget/agenda) | Yes | `READ_CALENDAR` and a query on `CalendarContract.Instances`. Read-only overlay: shown, not stored |
 | Full two-way sync | Possible, not worth it | Conflict handling for edits on both sides |
-| Ringing for Google Calendar events | Maybe | Opt-in per calendar; re-query on `ACTION_PROVIDER_CHANGED` |
+| Ringing for Google Calendar events | Maybe | Opt-in per calendar; re-query on `ACTION_PROVIDER_CHANGED` ([#42](https://github.com/Haakooto/Relay/issues/42)) |
 
 ---
 
