@@ -206,6 +206,13 @@ Through Android's `CalendarContract`, not the Google REST API: no account, OAuth
 - **Write-out**: a Relay calendar can copy its items to a writable phone calendar (`exportCalendarId`, needs `WRITE_CALENDAR`). Saving an item writes or updates its copy (`providerEventId`), deleting removes it, and changing or clearing the target re-syncs the whole calendar. One-offs get DTSTART/DTEND; repeats get DURATION and an RRULE (WEEKLY;BYDAY, MONTHLY;BYMONTHDAY, YEARLY;BYMONTH;BYMONTHDAY, UNTIL in UTC). All-day items are UTC midnight to midnight. A copy that can't be written never fails the save.
 - Relay's own copies are left out of the read-in, so nothing shows twice.
 
+### Calendar files ([#33](https://github.com/Haakooto/Relay/issues/33))
+
+- **Import**: opening or sharing a `text/calendar` file into Relay (an exported activity that checks what it's given: content or file addresses only, at most 2 MB), or Import file in the calendars sheet. Our own RFC 5545 reader (no library): unfolds lines, unescapes text, reads DTSTART/DTEND/DURATION as dates, floating, UTC or TZID times into the phone's zone, RRULE, the first VALARM's relative trigger; skips cancelled and malformed events; at most 5000 events. The screen shows what it found and asks which calendar; Import saves through `EventRepository`, so copies and reminders behave as for typed items.
+- **Re-import**: an event's UID (`icsUid`) is matched within the target calendar, so an item is updated in place (id, colour and copy kept) rather than duplicated. A file's reminder replaces the item's; without one it keeps its own.
+- **Repeats**: a rule in the #43 set is kept (simple ones as the old fields); any other becomes the first date, with a line in the note naming the rule.
+- **Export**: a whole calendar (its edit dialog) or one item (the editor's share button) as an .ics through the share sheet, via a FileProvider over a cache folder. UIDs are kept or made from the item's id, repeats use the same RRULE mapping as #16, reminders become VALARMs.
+
 ### Widgets ([#15](https://github.com/Haakooto/Relay/issues/15))
 
 Native Glance, not bitmaps, so text stays crisp; the frame (background, corners, border) is drawn behind them as on the clock widget. Each widget has its own settings in `widget_configs`: which **calendars** it shows and the frame. A widget from before calendars shows what it did until edited. Text colour follows the theme, or contrasts with a chosen background.
