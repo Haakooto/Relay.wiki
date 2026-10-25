@@ -26,10 +26,7 @@ Known gaps in the one thing the app must not get wrong: things ringing. Both are
 
 A Calendar pane for planning, a calendar widget, and a link to Google Calendar. Spec §10b gives the order: events and reminders, then the agenda widget, then write-out to Google, then the read-in overlay.
 
-| Item | Status | Summary | Spec | Issue |
-|---|---|---|---|---|
-| Calendar files (.ics) | WIP | #33. Import, export and subscription built; needs the device test | [Spec §10b, calendar](https://github.com/Haakooto/Relay/wiki/Panes-Spec#10b--calendar-changed) | [#33](https://github.com/Haakooto/Relay/issues/33) |
-| Richer repeats | WIP | #43. Built, awaiting the device test | [Spec §10b, calendar](https://github.com/Haakooto/Relay/wiki/Panes-Spec#10b--calendar-changed) | [#43](https://github.com/Haakooto/Relay/issues/43) |
+All built and approved on the device (PR #32); see the [[Feature-Map]]. Follow-ups are #36 to #42.
 
 ## Bedtime
 
