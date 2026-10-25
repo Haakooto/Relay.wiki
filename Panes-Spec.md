@@ -192,16 +192,18 @@ The Calendar pane is where timed things are **planned**; the Alarms pane stays w
 
 - A **month grid** (six weeks, first day of week from Settings) with up to three dots on days that have entries. Arrows and a sideways swipe change month; **Today** jumps back. Each day reads its date and item count to TalkBack, so dots are never the only signal.
 - Below it, the **selected day's entries**: all-day first, then by time. Tapping one opens its editor (an alarm opens the alarm editor).
-- A **filter**, remembered in Settings (`calendar_show_all`): **Events and reminders** (default) or **Everything scheduled**, which adds alarms and scheduled timer, relay or stopwatch starts from today on (a count-limited alarm stops after its remaining count).
+- **Calendars** ([#34](https://github.com/Haakooto/Relay/issues/34)): every item and every alarm belongs to one. Each has a name, a colour and defaults for new items (reminder lead and target, repeat); one is where new alarms go. The v9 update made Personal (items), Birthdays (yearly) and Alarms (alarms, unticked unless "Everything scheduled" was on); their blank names show translated. The pane's layers button lists them with show/hide ticks, edit and add; deleting one asks where its items and alarms move, and the last can't go. An item can override its calendar's colour. Alarms show from today on (a count-limited one stops after its remaining count).
+- **Colour** everywhere: dots, day-list row bars, widget labels and rows, the Alarms list's row bar. The palette has twelve colours that carry white text at 4.5:1, plus custom.
+- **Multi-day items** ([#35](https://github.com/Haakooto/Relay/issues/35)) are one bar across their days in the grid (wrapping at week ends, packed into lanes) and listed once, as "Mon 10 – Wed 12", in the day list and the agenda.
 - **+** offers **New event** and **New reminder**, on the selected day.
 - Tapping the month's name opens a **month/year picker**: a year with arrows, twelve months, and Today.
 
 ### Widgets ([#15](https://github.com/Haakooto/Relay/issues/15))
 
-Native Glance, not bitmaps, so text stays crisp; the frame (background, corners, border) is drawn behind them as on the clock widget. Each widget has its own settings in `widget_configs`: **Show** (events and reminders, or everything scheduled) and the frame. Text colour follows the theme, or contrasts with a chosen background.
+Native Glance, not bitmaps, so text stays crisp; the frame (background, corners, border) is drawn behind them as on the clock widget. Each widget has its own settings in `widget_configs`: which **calendars** it shows and the frame. A widget from before calendars shows what it did until edited. Text colour follows the theme, or contrasts with a chosen background.
 
 - **Calendar: next 7 days**: a scrollable list under day headings. Row → that item's editor; heading → the pane on that day; **+** → new event today.
-- **Calendar: month**: like Google Calendar's month widget. Each day lists its entries as small labels with their titles, coloured by kind (event, reminder, alarm; by source calendar too once #16 adds them), with "+n" when they don't fit; how many fit follows the widget's height. ‹ › turn the month in place (Glance action callback); a day or the month's name opens the pane there.
+- **Calendar: month**: like Google Calendar's month widget. Each day lists its entries as small labels with their titles in their colours, multi-day items as bars across their days (up to two lanes a week, sized from the widget's width since Glance can't span cells), with "+n" for what doesn't fit; how many fit follows the widget's height. ‹ › turn the month in place (Glance action callback); a day or the month's name opens the pane there.
 - They refresh when items, schedules or settings change (the app process follows the data and redraws), at midnight (one non-wakeup alarm a day while any is placed), and after a reboot, a clock or time-zone change, or an app update.
 - Widget taps go through MainActivity extras, which are checked before use: ids must exist, days must be sane.
 

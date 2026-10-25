@@ -55,6 +55,13 @@ Part of the [Relay design spec](Design-Spec). See the [contents](Design-Spec#con
 - **startEpochDay**, **startMinute?** (null = all day), **endEpochDay?**, **endMinute?**
 - **repeatKind**: NONE / WEEKLY / MONTHLY / YEARLY, **repeatDays** (weekly mask), **untilEpochDay?**
 - Its reminder is a Schedule with `eventId` = this id
+- **calendarId** (DB v9), **color?** (null = the calendar's)
+
+#### Calendar (#34, DB v9)
+
+- id, name (blank = a starting calendar's translated name), **color**, sortOrder, **shown** (in the pane)
+- **defaultForAlarms** (exactly one), **defaultLeadMinutes?**, **defaultTarget**, **defaultRepeat**
+- Alarms carry **calendarId?** on their Schedule (null = the default for alarms)
 
 #### ScheduleException
 
