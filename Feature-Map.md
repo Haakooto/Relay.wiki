@@ -2,7 +2,7 @@
 
 What is actually built, versus what is just planned. A ledger, not a roadmap, grouped by the build order in the [design spec](Visual-Direction-and-Build-Order#16--build-order). For what comes next, see the [[Roadmap]]. The v0.5 ledger is in git history.
 
-*2026-10-25, rev 19 (calendar files built, #33) · 67 tracked items · chainlang: 54/54 tests passing*
+*2026-10-25, rev 20 (calendar subscriptions built, #33) · 67 tracked items · chainlang: 54/54 tests passing*
 
 | Approved | WIP | Lacking | Planned | Deferred | Declined |
 |---|---|---|---|---|---|
@@ -139,7 +139,7 @@ Requested after the v1.0 device test. Code written 2026-10-24, not yet compiled 
 | Scheduled actions: webhooks and Tasker | Deferred | Not designed yet. Outbound twin of the automation item |
 | Calendar pane: events and reminders | ✓ Approved | Spec §10b, #14. Month grid, events and reminders with weekly/monthly/yearly repeats; reminders are ordinary schedules. Settings moved to a header gear. Liked on the device |
 | Calendars: colours, defaults, show/hide | ✓ Approved | #34. Personal, Birthdays, Alarms to start; every item and alarm in one; colours on dots, rows and widgets; per-widget calendar ticks. Confirmed on the device, v9 update included |
-| Calendar files (.ics) | ◐ WIP | #33. Import (open, share or pick; update by UID; odd repeats kept as a note) and export (a calendar or one item). Subscription still to come. Needs the device test |
+| Calendar files (.ics) | ◐ WIP | #33. Import (open, share or pick; update by UID; odd repeats kept as a note) and export (a calendar or one item); read-only subscriptions to an https/webcal address, refreshed on open after 6 h. Needs the device test |
 | Richer repeats | ◐ WIP | #43. Every N days/weeks/months/years, the nth or last weekday, the last day, a count; one RRULE evaluator for grid, widgets and reminders. Needs the device test |
 | Multi-day items as one entry | ✓ Approved | #35. One bar across the days in the grid and month widget; listed once with its dates. Confirmed on the device |
 | Calendar widgets (agenda and month) | ✓ Approved | Spec §10b, #15. Native Glance: a 7-day agenda and a month grid with coloured day labels, each with its own calendars and frame; month/year picker in the pane. Confirmed on the device after layout fixes |
